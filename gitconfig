@@ -57,3 +57,5 @@
 [merge]
 	# In diff, adds a ||||||| block that shows you what the block looked like before either of you changed it
 	conflictstyle = zdiff3
+[url "git@github.com:"]
+	insteadOf = https://github.com/
