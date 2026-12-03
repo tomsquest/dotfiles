@@ -10,7 +10,7 @@ RESET="\033[0m"
 
 usage() {
     echo -e "${BLUE}Usage: $0 [start|status|stop|restart|reauth]${RESET}"
-    echo -e "${BLUE}  start   - Start the NetSkope VPN services and trigger re-authentication${RESET}"
+    echo -e "${BLUE}  start   - Start the NetSkope VPN services${RESET}"
     echo -e "${BLUE}  status  - Status of the NetSkope VPN services${RESET}"
     echo -e "${BLUE}  stop    - Stop the NetSkope VPN services${RESET}"
     echo -e "${BLUE}  restart - Restart the NetSkope VPN services${RESET}"
@@ -28,12 +28,11 @@ start() {
     dex /usr/share/applications/stagentui.desktop
 
     echo -e "${GREEN}NetSkope VPN started${RESET}"
-
-    reauth
 }
 
-# Click "Re-authenticate Private Access" in the tray menu through D-Bus,
-# so the login window opens now instead of after the client's own delay.
+# Click "Re-authenticate Private Access" in the tray menu through D-Bus.
+# Not called from start: clicking before the client has the gateway's re-auth
+# session makes the login page ask for the tenant and never redirect back.
 reauth() {
     local dbus_dest="netskope-client.stagentapp"
     local dbus_path="/org/ayatana/NotificationItem/com_netskope_stagentui/Menu"
