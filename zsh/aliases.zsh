@@ -4,7 +4,6 @@ alias df='df -h'
 alias free='free -h'
 alias v='nvim'
 alias vim='nvim'
-alias up='sudo apt update && sudo apt -V --yes upgrade && brew upgrade --yes && flatpak update --noninteractive && uvx install-release upgrade --yes'
 
 # History with timestamps and elapsed time
 alias h='history -iD'

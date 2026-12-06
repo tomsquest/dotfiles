@@ -1,0 +1,66 @@
+#!/bin/bash
+#
+# Upgrades everything on the system: apt, brew, flatpak, install-release
+#
+# Each tool runs in its own section. A failing tool does not stop the others,
+# a summary at the end lists the result and duration of each one.
+#
+# Example: `up`
+#
+
+set -uo pipefail
+
+color_title=$(tput bold)$(tput setaf 4) || true   # Blue
+color_failure=$(tput bold)$(tput setaf 1) || true # Red
+color_success=$(tput bold)$(tput setaf 2) || true # Green
+color_warning=$(tput bold)$(tput setaf 3) || true # Yellow
+color_dim=$(tput dim) || true
+color_reset=$(tput sgr0) || true
+
+results=()
+errors=0
+
+section() {
+  local width=${COLUMNS:-$(tput cols 2>/dev/null || echo 80)}
+  local count=$((width - ${#1} - 4)) line=""
+  while [ "$count" -gt 0 ]; do line+="─"; count=$((count - 1)); done
+  echo
+  echo "${color_title}── $1 ${line}${color_reset}"
+}
+
+# step <name> <command> <args...>: runs the command in its own section
+step() {
+  local name="$1" start duration
+  shift
+  section "$name"
+  if ! command -v "$1" >/dev/null; then
+    echo "${color_warning}$1 not installed, skipped${color_reset}"
+    results+=("${color_warning}SKIP${color_reset} $name")
+    return
+  fi
+  echo "${color_dim}\$ $*${color_reset}"
+  start=$SECONDS
+  "$@"
+  local status=$?
+  duration=$((SECONDS - start))
+  if [ "$status" -eq 0 ]; then
+    results+=("${color_success}OK${color_reset}   $name ${color_dim}(${duration}s)${color_reset}")
+  else
+    results+=("${color_failure}KO${color_reset}   $name ${color_dim}(${duration}s, exit $status)${color_reset}")
+    errors=$((errors + 1))
+  fi
+}
+
+# Ask for the sudo password upfront, not in the middle of the output
+sudo -v || exit 1
+
+step "apt update" sudo apt update
+step "apt upgrade" sudo apt -V --yes upgrade
+step "brew" brew upgrade --yes
+step "flatpak" flatpak update --noninteractive
+step "install-release" uvx install-release upgrade --yes
+
+section "Summary"
+printf '%s\n' "${results[@]}"
+
+[ "$errors" -eq 0 ]
