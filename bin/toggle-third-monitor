@@ -4,19 +4,26 @@ set -euo pipefail
 
 third_monitor="DP-6"
 
+notify() {
+    notify-send --app-name="Toggle third monitor" --icon="$1" "$2" "$3" || true
+}
+
 status=$(kscreen-doctor -o 2>/dev/null \
     | grep -A2 "Output.*${third_monitor}" \
-    | grep -oE "enabled|disabled")
+    | grep -oE "enabled|disabled" || true)
 
 if [[ "$status" == "enabled" ]]; then
     kscreen-doctor "output.${third_monitor}.disable"
     echo "🖥️ ❌ ${third_monitor} disabled"
+    notify video-display "🖥️ ❌ Third monitor disabled" "$third_monitor"
 elif [[ "$status" == "disabled" ]]; then
     kscreen-doctor \
         "output.${third_monitor}.enable" \
         "output.${third_monitor}.position.1600,-1200"
     echo "🖥️ ✅ ${third_monitor} enabled"
+    notify video-display "🖥️ ✅ Third monitor enabled" "$third_monitor"
 else
     echo "❌ Display ${third_monitor} not detected" >&2
+    notify dialog-error "Third monitor not detected" "$third_monitor"
     exit 1
 fi
