@@ -11,6 +11,9 @@ path=("$HOME/bin" "$HOME/.local/bin" $path)
 # LinuxBrew
 eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
 
+# Rust: rustup from brew is keg-only, its bin holds the cargo/rustc proxies; ~/.cargo/bin gets `cargo install` binaries
+path=("$HOMEBREW_PREFIX/opt/rustup/bin" "$HOME/.cargo/bin" $path)
+
 # Bun (package added with `bun link`)
 path=("$HOME/.bun/bin" $path)
 
