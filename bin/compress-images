@@ -95,11 +95,22 @@ else
 fi
 mapfile -t candidates < <(find "${abs_paths[@]}" "${prune[@]}" -type f \( "${names[@]}" \) -print | LC_ALL=C sort)
 
-mapfile -t embedded < <(
-    printf '%s\n' "${candidates[@]}" | grep -iE '\.jpe?g$' |
-        exiftool -q -q -@ - -if "$EMBEDDED_IMAGES_IF" -p '$Directory/$FileName' 2>/dev/null | LC_ALL=C sort
-)
-mapfile -t files < <(LC_ALL=C comm -23 <(printf '%s\n' "${candidates[@]}") <(printf '%s\n' "${embedded[@]}"))
+jpegs=()
+for f in "${candidates[@]}"; do
+    [[ ${f,,} =~ \.jpe?g$ ]] && jpegs+=("$f")
+done
+# exiftool given no file prints its help on stdout: each line would count as an image
+embedded=()
+if [ ${#jpegs[@]} -gt 0 ]; then
+    mapfile -t embedded < <(
+        printf '%s\n' "${jpegs[@]}" |
+            exiftool -q -q -@ - -if "$EMBEDDED_IMAGES_IF" -p '$Directory/$FileName' 2>/dev/null | LC_ALL=C sort
+    )
+fi
+files=("${candidates[@]}")
+if [ ${#embedded[@]} -gt 0 ]; then
+    mapfile -t files < <(LC_ALL=C comm -23 <(printf '%s\n' "${candidates[@]}") <(printf '%s\n' "${embedded[@]}"))
+fi
 
 if $LOSSY; then
     # Only the JPEGs saved at LOSSY_MIN_SOURCE_QUALITY or above
