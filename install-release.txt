@@ -1,0 +1,10 @@
+# Apps installed from GitHub releases as deb packages, on all my machines
+#
+# `up` installs the missing ones with install-release, then upgrades them.
+# To remove an app: delete its line here, then on each machine `uvx install-release rm <name>`
+#
+# <url> <name>
+
+https://github.com/Wox-launcher/Wox wox
+https://github.com/github/app github-copilot
+https://github.com/Kieirra/murmure murmure

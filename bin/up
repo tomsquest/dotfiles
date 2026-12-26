@@ -5,6 +5,8 @@
 # Each tool runs in its own section. A failing tool does not stop the others,
 # a summary at the end lists the result and duration of each one.
 #
+# The apps listed in ../install-release.txt are installed if missing.
+#
 # Example: `up`
 #
 
@@ -51,6 +53,27 @@ step() {
   fi
 }
 
+# Installs the apps of install-release.txt that install-release does not know on this machine.
+# Its state file is not synced: it must match what is installed here, or upgrades are missed.
+install_missing_releases() {
+  local list state="$HOME/.config/install_release/state.json"
+  local url name status=0
+  list="$(dirname "$(realpath "$0")")/../install-release.txt"
+  # Read the list on fd 3, to leave stdin to the commands
+  while read -r url name <&3; do
+    [[ -z "$url" || "$url" == \#* ]] && continue
+    grep -qsF "\"$url#" "$state" && continue
+    echo "Installing $name from $url"
+    uvx install-release get "$url" --pkg --name "$name" -y
+    # install-release exits with 0 even when it fails: check its state instead
+    if ! grep -qsF "\"$url#" "$state"; then
+      echo "${color_failure}$name not installed${color_reset}"
+      status=1
+    fi
+  done 3< "$list" || status=1
+  return "$status"
+}
+
 # Ask for the sudo password upfront, not in the middle of the output
 sudo -v || exit 1
 
@@ -58,7 +81,8 @@ step "apt update" sudo apt update
 step "apt upgrade" sudo apt -V --yes upgrade
 step "brew" brew upgrade --yes
 step "flatpak" flatpak update --noninteractive
-step "install-release" uvx install-release upgrade --yes
+command -v uvx >/dev/null && step "install-release missing apps" install_missing_releases
+step "install-release upgrade" uvx install-release upgrade --yes
 
 section "Summary"
 printf '%s\n' "${results[@]}"
