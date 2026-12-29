@@ -1,6 +1,5 @@
 # Completion configuration (compinit is called in ~/.zshrc)
 
-# Provides the completion menu, navigable with the arrow keys (and the `menuselect` keymap used in bindkey.zsh)
 zmodload -i zsh/complist
 
 # Cache the results of slow completions (apt, dpkg...). Clear with `rm -r ~/.zshcache`
@@ -18,28 +17,23 @@ zstyle ':completion:*:approximate:*' max-errors 1 numeric
 # Case, hyphen and underscore insensitive completion, then match inside words (eg. `foo<TAB>` -> `my-foo.txt`)
 zstyle ':completion:*' matcher-list 'm:{a-zA-Z-_}={A-Za-z_-}' 'r:|=*' 'l:|=* r:|=*'
 
-# Menu: start it when there are at least 2 matches
-zstyle ':completion:*' menu select=2
+# No native menu: lets fzf-tab insert the common prefix first
+zstyle ':completion:*' menu no
 # Messages shown when the list is longer than the screen
 zstyle ':completion:*' list-prompt '%SAt %p: Hit TAB for more, or the character to insert%s'
 zstyle ':completion:*' select-prompt '%SScrolling active: current selection at %p%s'
 
 # Group the matches by type, with a header per group
-# Example:
-#     $ ls
-#     -- directory --
-#     coverage/         deploy/
-#     -- file --
-#     deploy.yaml           http-client.env.json
+# No escape sequences (eg. %B) in the format of the descriptions: fzf-tab ignores them
 zstyle ':completion:*' group-name ''
 zstyle ':completion:*' list-dirs-first true
-zstyle ':completion:*:descriptions' format '%B-- %d --%b'
+zstyle ':completion:*:descriptions' format '[%d]'
 zstyle ':completion:*:messages' format '%B-- %d --%b'
 # No match: in red, it is an error
 zstyle ':completion:*:warnings' format '%F{red}%B-- no match for:%b%f %d'
 
 # Colors: files like `ls`, the original text (before correction) in bold, special parameters ($?, $#...) in magenta, aliases in green
-zstyle ':completion:*:default' list-colors ${(s.:.)LS_COLORS}
+zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
 zstyle ':completion:*:original' list-colors '=*=1'
 zstyle ':completion:*:parameters' list-colors '=[^a-zA-Z]*=35'
 zstyle ':completion:*:aliases' list-colors '=*=32'
@@ -50,13 +44,19 @@ zstyle ':completion:*:cd:*' ignore-parents parent pwd
 # rm: don't propose a file already on the command line
 zstyle ':completion:*:rm:*' ignore-line yes
 
-# kill/pkill/killall: list my processes, always in a menu, pids in blue
+# kill/pkill/killall: list my processes, pids in blue
 zstyle ':completion:*:processes' command 'ps -au $USER'
 zstyle ':completion:*:processes-names' command 'ps -u $USER -o comm='
 zstyle ':completion:*:processes' list-colors '=(#b)( #[0-9]#)[^[/0-9a-zA-Z]#(*)=34=37;1=30;1'
 zstyle ':completion:*:*:killall:*:processes-names' list-colors '=(#b) #([0-9]#)*=0=34'
-zstyle ':completion:*:(killall|pkill|kill):*' menu yes select
-zstyle ':completion:*:(killall|pkill|kill):*' force-list always
 
 # sudo: complete the commands of the system paths, even when not in my PATH
 zstyle ':completion:*:sudo:*' command-path /usr/local/sbin /usr/local/bin /usr/sbin /usr/bin /sbin /bin
+
+# fzf-tab: switch between the groups with < and >
+zstyle ':fzf-tab:*' switch-group '<' '>'
+# fzf-tab: colors for a light terminal (fzf defaults to dark), with a light grey on the whole current line
+# FZF_DEFAULT_OPTS is not used by fzf-tab
+zstyle ':fzf-tab:*' fzf-flags --color=light,bg+:254 --highlight-line
+# fzf-tab: preview the content of the directory when completing cd
+zstyle ':fzf-tab:complete:cd:*' fzf-preview 'eza -1 --color=always --icons=always --group-directories-first $realpath'

@@ -4,6 +4,9 @@ source ~/.zgenom/zgenom.zsh
 if ! zgenom saved; then
   echo "Creating a zgenom save"
 
+  # Replaces the completion menu (Tab) with fzf
+  # MUST be before zsh-autosuggestions
+  zgenom load Aloxaf/fzf-tab
   # Suggests commands as you type based on history and completions.
   zgenom load zsh-users/zsh-autosuggestions
   # Provides syntax highlighting for the shell zsh.
@@ -52,7 +55,7 @@ eval "$(jump shell --bind=z)"
 eval "$(direnv hook zsh)"
 
 # FZF
-export FZF_DEFAULT_OPTS="--height=50% --reverse --multi --highlight-line"
+export FZF_DEFAULT_OPTS="--height=50% --reverse --multi --highlight-line --color=light,bg+:254"
 export FZF_CTRL_T_OPTS="--walker-skip .git,node_modules,target,.venv --preview 'bat --style=numbers --color=always {}'"
 export FZF_ALT_C_OPTS="--walker-skip .git,node_modules,target,.venv --preview 'tree -C {}'"
 source <(fzf --zsh)
