@@ -1,7 +1,7 @@
--- Based on kickstart.nvim, commit 80743df53d8f (2026-09-14):
---   https://github.com/nvim-lua/kickstart.nvim/blob/80743df53d8f/init.lua
+-- Based on kickstart.nvim, commit 33f589f61165 (2026-12-21):
+--   https://github.com/nvim-lua/kickstart.nvim/blob/33f589f61165/init.lua
 -- Personal configuration is in `lua/custom/init.lua`, loaded at the end of this file.
--- The only other change from upstream is marked with `CUSTOM` (search for it).
+-- The only other changes from upstream are marked with `CUSTOM` (search for it).
 
 --[[
 
@@ -250,11 +250,11 @@ do
 
   -- Highlight when yanking (copying) text
   --  Try it with `yap` in normal mode
-  --  See `:help vim.hl.on_yank()`
+  --  See `:help vim.hl.hl_op()`
   vim.api.nvim_create_autocmd('TextYankPost', {
     desc = 'Highlight when yanking (copying) text',
     group = vim.api.nvim_create_augroup('kickstart-highlight-yank', { clear = true }),
-    callback = function() vim.hl.on_yank() end,
+    callback = function() vim.hl.hl_op() end, -- CUSTOM: on_yank is deprecated, removed in Nvim 0.14
   })
 end
 
@@ -959,11 +959,11 @@ do
   ---@param buf integer
   ---@param language string
   local function treesitter_try_attach(buf, language)
-    -- Check if a parser exists and load it
-    if not vim.treesitter.language.add(language) then return end
-
     -- Check if the buffer is valid (might not be after install completes)
     if not vim.api.nvim_buf_is_valid(buf) then return end
+
+    -- Check if a parser exists and load it
+    if not vim.treesitter.language.add(language) then return end
 
     -- Enable syntax highlighting and other treesitter features
     vim.treesitter.start(buf, language)
@@ -978,7 +978,7 @@ do
     local has_indent_query = vim.treesitter.query.get(language, 'indents') ~= nil
 
     -- Enable treesitter based indentation
-    if has_indent_query then vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()" end
+    if has_indent_query then vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()" end
   end
 
   local available_parsers = require('nvim-treesitter').get_available()
