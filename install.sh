@@ -121,6 +121,26 @@ function install-homebrew-apps {
     brew install uv
 }
 
+function install-github-release {
+    local -r name="$1"
+    local -r url="$2"
+
+    if grep -qsF "\"$url#" "$HOME/.config/install_release/state.json"; then
+        echo "Skipping, $name already installed"
+    else
+        uvx install-release get "$url" --pkg --name "$name" -y
+    fi
+}
+
+# Apps without an apt repository: deb packages from GitHub releases, upgraded by `up`
+function install-github-releases {
+    echo "Installing apps from GitHub releases..."
+    install-github-release "wox"            "https://github.com/Wox-launcher/Wox"
+    install-github-release "github-copilot" "https://github.com/github/app"
+    install-github-release "murmure"        "https://github.com/Kieirra/murmure"
+    install-github-release "voicy"          "https://github.com/tomsquest/voicy"
+}
+
 function install-font {
     local -r dest="$HOME/.local/share/fonts/JetBrainsMono"
     if [ -d "$dest" ]; then
@@ -149,6 +169,7 @@ function install-all {
     install-from-git-repo "Bash-Sensible" "https://github.com/mrzool/bash-sensible" "$HOME/.bash-sensible"
     install-homebrew
     install-homebrew-apps
+    install-github-releases
     install-asdf-plugins
     install-font
     set-zsh-as-default-shell

@@ -12,15 +12,6 @@ cd ~/.dotfiles
 ./install.sh
 ```
 
-`install.sh` can be run again safely. It:
-- installs the apt packages (zsh, git, safe-rm, ffmpeg...)
-- links the config files into `$HOME`
-- installs [Zgenom](https://github.com/jandamm/zgenom) and [Bash Sensible](https://github.com/mrzool/bash-sensible)
-- installs [Homebrew](https://brew.sh) and the CLI tools (bat, eza, fd, fzf, jump, neovim, ripgrep, starship, uv...)
-- installs the asdf plugins
-- installs the JetBrainsMono Nerd Font
-- sets zsh as the default shell
-
 ## Main features
 
 - Heavily commented ZSH configuration: completion, key bindings, aliases...
