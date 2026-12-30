@@ -4,6 +4,7 @@
 #
 # Each tool runs in its own section. A failing tool does not stop the others,
 # a summary at the end lists the result and duration of each one.
+# Ctrl-C stops the whole script, not only the running tool.
 #
 # Example: `up`
 #
@@ -19,6 +20,11 @@ color_reset=$(tput sgr0) || true
 
 results=()
 errors=0
+
+# sudo runs its command in its own terminal: on Ctrl-C the script gets no signal,
+# only the exit status 130. Without sudo, the script gets the signal.
+interrupted=0
+trap 'interrupted=1' INT
 
 section() {
   local width=${COLUMNS:-$(tput cols 2>/dev/null || echo 80)}
@@ -43,6 +49,11 @@ step() {
   "$@"
   local status=$?
   duration=$((SECONDS - start))
+  if [ "$interrupted" -eq 1 ] || [ "$status" -eq 130 ]; then
+    results+=("${color_warning}STOP${color_reset} $name ${color_dim}(${duration}s, Ctrl-C)${color_reset}")
+    summary
+    exit 130
+  fi
   if [ "$status" -eq 0 ]; then
     results+=("${color_success}OK${color_reset}   $name ${color_dim}(${duration}s)${color_reset}")
   else
@@ -51,16 +62,45 @@ step() {
   fi
 }
 
+summary() {
+  section "Summary"
+  printf '%s\n' "${results[@]}"
+  if ! nvidia_module_ready; then
+    echo
+    echo "${color_failure}Do not reboot: no NVIDIA module for kernel $(newest_kernel). Run \`up\` again tomorrow.${color_reset}"
+  fi
+}
+
+newest_kernel() {
+  printf '%s\n' /boot/vmlinuz-[0-9]* | sort -V | tail -n 1 | sed 's|^/boot/vmlinuz-||'
+}
+
+# Fails if the NVIDIA driver is installed but has no module for the next kernel to boot
+nvidia_module_ready() {
+  dpkg-query -W -f='${db:Status-Abbrev}\n' 'nvidia-driver-*' 2>/dev/null | grep '^ii' >/dev/null || return 0
+  modinfo -k "$(newest_kernel)" nvidia >/dev/null 2>&1
+}
+
 # Ask for the sudo password upfront, not in the middle of the output
 sudo -v || exit 1
 
 step "apt update" sudo apt update
 step "apt upgrade" sudo apt -V --yes upgrade
+
+# apt can install a new kernel but keep back its NVIDIA module, when the module of
+# an old kernel still needs the previous driver. Removing the old kernel unblocks it.
+if ! nvidia_module_ready; then
+  echo
+  echo "${color_warning}No NVIDIA module for kernel $(newest_kernel): removing old kernels, then upgrading again${color_reset}"
+  step "apt autoremove" sudo apt autoremove # No --yes: review the list first
+  step "apt upgrade again" sudo apt -V --yes upgrade
+  step "nvidia module" nvidia_module_ready
+fi
+
 step "brew" brew upgrade --yes
 step "flatpak" flatpak update --noninteractive
 step "install-release" uvx install-release upgrade --yes
 
-section "Summary"
-printf '%s\n' "${results[@]}"
+summary
 
 [ "$errors" -eq 0 ]
