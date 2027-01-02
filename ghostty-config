@@ -13,6 +13,11 @@ gtk-titlebar-hide-when-maximized = true
 # ssh-env: advertise TERM=xterm-256color to remote hosts, ssh-terminfo: install xterm-ghostty terminfo on remote hosts
 shell-integration-features = no-cursor,ssh-env,ssh-terminfo
 
+# Notify when a command of more than 10s finishes while the terminal is not focused
+notify-on-command-finish = unfocused
+notify-on-command-finish-action = notify
+notify-on-command-finish-after = 10s
+
 # Security
 clipboard-paste-protection = true
 
