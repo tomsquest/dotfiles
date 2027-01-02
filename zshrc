@@ -58,6 +58,8 @@ eval "$(direnv hook zsh)"
 export FZF_DEFAULT_OPTS="--height=50% --reverse --multi --highlight-line --color=light,bg+:254"
 export FZF_CTRL_T_OPTS="--walker-skip .git,node_modules,target,.venv --preview 'bat --style=numbers --color=always {}'"
 export FZF_ALT_C_OPTS="--walker-skip .git,node_modules,target,.venv --preview 'tree -C {}'"
+# ? shows the whole command, when it is too long for the list
+export FZF_CTRL_R_OPTS="--preview 'echo {2..}' --preview-window down:5:wrap:hidden --preview-wrap-sign '↳ ' --bind '?:toggle-preview'"
 source <(fzf --zsh)
 
 # Local configuration (to this machine)

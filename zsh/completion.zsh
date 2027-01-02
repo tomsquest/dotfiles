@@ -60,3 +60,5 @@ zstyle ':fzf-tab:*' switch-group '<' '>'
 zstyle ':fzf-tab:*' fzf-flags --color=light,bg+:254 --highlight-line
 # fzf-tab: preview the content of the directory when completing cd
 zstyle ':fzf-tab:complete:cd:*' fzf-preview 'eza -1 --color=always --icons=always --group-directories-first $realpath'
+# fzf-tab: preview the last commits of the branch, commit or file
+zstyle ':fzf-tab:complete:git-(checkout|switch|branch|merge|rebase|log|diff):*' fzf-preview 'git log --oneline --color=always -15 "$word" 2>/dev/null'
