@@ -28,6 +28,10 @@ alias chown='chown -v'
 # ZSH global aliases for piping
 # Example : cat myfile.txt G pattern
 alias -g G='| grep -in'
+# Example : curl https://example.com/foo.json J .name
+alias -g J='| jq'
+# Copy to the clipboard. Example : realpath myfile.txt C
+alias -g C='| wl-copy --trim-newline'
 
 # Parent directories
 alias cd..='cd ..'
