@@ -48,6 +48,9 @@
 	smudge = git-lfs smudge -- %f
 	process = git-lfs filter-process
 	required = true
+[branch]
+	# Most recent branches first
+	sort = -committerdate
 [interactive]
 	# For `git add -p`
 	diffFilter = delta --color-only
