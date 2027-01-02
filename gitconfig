@@ -9,7 +9,7 @@
 [core]
 	excludesfile = ~/.gitignore
 	autocrlf = input
-	pager = less -+$LESS -RSX
+	pager = delta
 [pull]
 	ff = only
 [help]
@@ -48,6 +48,14 @@
 	smudge = git-lfs smudge -- %f
 	process = git-lfs filter-process
 	required = true
+[interactive]
+	# For `git add -p`
+	diffFilter = delta --color-only
+[delta]
+	light = true
+	line-numbers = true
+	# n/N to jump between files
+	navigate = true
 [diff]
 	# Better diff algorithm
 	algorithm = histogram

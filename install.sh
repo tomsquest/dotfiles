@@ -105,6 +105,7 @@ function install-homebrew-apps {
     brew install fd
     brew install fzf
     brew install gh
+    brew install git-delta
     brew install httpie
     brew install jump
     brew install just
